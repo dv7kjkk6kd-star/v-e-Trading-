@@ -3,7 +3,8 @@
 <meta name="theme-color" content="#04090A">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AC%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://api.fontshare.com"><link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600,700&f[]=switzer@400,500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("sl-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 
@@ -353,6 +354,43 @@ table.heat{border-collapse:separate;border-spacing:3px}
 .legend-r{font-size:13px;color:var(--muted);margin:-4px 0 14px;padding:10px 14px;border-radius:12px;background:var(--panel2);border:1px dashed var(--line);line-height:1.55}
 .legend-r b{color:var(--ink)}
 .libsw{align-self:center}.libsw button{padding:8px 14px;font-size:13.5px;font-weight:600}
+
+/* ===== v4: inspirace – Fontshare písma, supahero hero, originkit terén, 21st spotlight, kawai animace ===== */
+:root,:root[data-theme="dark"],:root[data-theme="light"]{--f-display:'General Sans', system-ui, sans-serif; --f-body:'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif}
+h1,h2,h3{font-family:var(--f-display)}
+.lbrand b{font-family:var(--f-display)}
+
+/* supahero: tmavý hero s pozadím z dat */
+.hero-wrap{position:relative;margin-bottom:18px;border-radius:22px;overflow:hidden;isolation:isolate}
+.hero-wrap .hero{margin-bottom:0;background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg) 55%,transparent) 100%),radial-gradient(800px 360px at 80% -20%,var(--glow1),transparent 70%)}
+.hero-fx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.55;pointer-events:none}
+:root[data-theme="light"] .hero-fx{opacity:.35}
+.hero h1{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--ink);text-shadow:0 0 28px var(--accent-soft);font-weight:600;letter-spacing:-.03em;font-size:clamp(30px,4vw,48px)}
+.hero h1 .wave{display:inline-block;transform-origin:70% 70%}
+.hero h1 .wave.go{animation:wave 1.4s ease 1s 1}
+@keyframes wave{0%,100%{transform:none}20%,60%{transform:rotate(14deg)}40%,80%{transform:rotate(-8deg)}}
+.hs b{font-family:var(--f-display);font-weight:600}
+
+/* kawai: blur-in po písmenkách */
+.split .w{display:inline-block;white-space:nowrap}
+.split.go .c{display:inline-block;opacity:0;filter:blur(12px);transform:translateY(.25em) scale(1.08);animation:blurIn .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*32ms)}
+@keyframes blurIn{to{opacity:1;filter:blur(0);transform:none}}
+
+/* kawai: slide-up reveal */
+.rv{opacity:0;transform:translateY(18px)}
+.rv.in{opacity:1;transform:none;transition:opacity .7s ease var(--d,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+
+/* 21st.dev: spotlight + svítící okraj za myší */
+.card,.scard,.hs,.ltile{position:relative}
+.card,.scard,.hs,.ltile{background-image:radial-gradient(420px circle at var(--x,-999px) var(--y,-999px),var(--accent-soft),transparent 45%)}
+.card::after,.scard::after,.hs::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(220px circle at var(--x,-999px) var(--y,-999px),var(--accent),transparent 60%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.card:hover::after,.scard:hover::after,.hs:hover::after{opacity:.9}
+.scard::after{background:radial-gradient(220px circle at var(--x,-999px) var(--y,-999px),var(--cc,var(--accent)),transparent 60%)}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.split .c,.rv,.hero h1 .wave{opacity:1!important;filter:none!important;transform:none!important;animation:none!important;transition:none!important}}
 
 </style></head>
 <body>
@@ -3665,6 +3703,87 @@ document.addEventListener('keydown', e => {
 })();
 { const P0 = VIEWS.prehled.render; let first = true; VIEWS.prehled.render = function(a){ const h = P0.call(this, a); if (first){ first = false; if (!PREF.onboard) setTimeout(() => tour(0), 600); } return h; }; }
 
+
+/* ==== 63_wow.js ==== */
+/* ===================== v4: vzhled podle 5 inspirací (supahero, Fontshare, 21st.dev, originkit, kawai) ===================== */
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* kawai: blur-in po písmenkách – jen poprvé, hero se pak překresluje každý tik */
+let heroFirst = true;
+function splitText(t, anim){
+  let i = 0;
+  return '<span class="split' + (anim ? ' go' : '') + '" aria-label="' + esc(t) + '">' + t.split(/(\s+)/).map(p => !p ? '' : /^\s+$/.test(p) ? ' ' :
+    '<span class="w" aria-hidden="true">' + [...p].map(c => '<span class="c" style="--i:' + (i++) + '">' + c + '</span>').join('') + '</span>').join('') + '</span>';
+}
+{ const H0 = heroHtml;
+  heroHtml = function(){
+    const anim = heroFirst && !RM;
+    let h = H0().replace(/<h1>(.*?) 👋<\/h1>/, (m, t) => '<h1>' + splitText(t, anim) + ' <span class="wave' + (anim ? ' go' : '') + '" aria-hidden="true">👋</span></h1>');
+    if (anim){ h = h.replace(/<b>([^<]*)<\/b><em>/g, '<b data-shuffle>$1</b><em>'); heroFirst = false; }
+    return h;
+  };
+}
+/* kawai: shuffle čísel */
+const GLYPHS = '0123456789#%+=<>';
+function shuffle(el){
+  const fin = el.textContent; if (RM || !/\d/.test(fin)) return;
+  const t0 = performance.now();
+  const tick = now => { if (!el.isConnected) return; const p = Math.min(1, (now - t0) / 900), keep = Math.floor(p * fin.length);
+    el.textContent = [...fin].map((c, k) => k < keep || !/\d/.test(c) ? c : GLYPHS[Math.random() * GLYPHS.length | 0]).join('');
+    if (p < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+
+/* supahero + originkit: hero s drátěným terénem z cen NQ */
+{ const R0 = VIEWS.prehled.render;
+  VIEWS.prehled.render = function(a){ return R0.call(this, a).replace('<section class="hero" id="hero"></section>',
+    '<div class="hero-wrap"><canvas class="hero-fx" aria-label="Drátěný terén poskládaný z denních cen NQ za poslední roky" role="img"></canvas><section class="hero" id="hero"></section></div>'); };
+}
+function terrain(cv){
+  const D = UI.lab && UI.lab.W.daily.NQ; if (!D) return;
+  const end = Math.min(D.n - 1, UI.lab.d - 1), N = Math.min(end, 520); if (N < 60) return;
+  const px = []; for (let i = end - N; i <= end; i++) px.push(Math.log(D.c(i)));
+  const lo = Math.min(...px), hi = Math.max(...px), z = px.map(v => (v - lo) / (hi - lo || 1));
+  const ctx = cv.getContext('2d'), col = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4FE3C1';
+  const ROWS = 22, COLS = 64; let w = 0, h = 0, vis = false, raf = 0;
+  const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); draw(0); };
+  function draw(t){
+    ctx.clearRect(0, 0, w, h); ctx.strokeStyle = col; ctx.lineWidth = 1;
+    const off = (t / 90) % 1, hor = h * .18;
+    for (let r = ROWS - 1; r >= 0; r--){
+      const depth = (r + off) / ROWS, sc = 1 / (1 + depth * 3.2), y0 = hor + (h - hor) * sc * .95, shift = Math.floor((r + t / 90) * 9) % (N - COLS * 4);
+      ctx.globalAlpha = .08 + .5 * sc * sc; ctx.beginPath();
+      for (let c = 0; c <= COLS; c++){
+        const x = w / 2 + (c / COLS - .5) * w * 2.4 * sc, k = Math.max(0, N - 1 - shift - (COLS - c) * 4);
+        const y = y0 - z[k] * h * .5 * sc;
+        c ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  const frame = t => { draw(t / 16); if (vis && !RM && cv.isConnected) raf = requestAnimationFrame(frame); };
+  new ResizeObserver(fit).observe(cv);
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; cancelAnimationFrame(raf); if (vis && !RM) raf = requestAnimationFrame(frame); }).observe(cv);
+}
+
+/* kawai: slide-up reveal karet po každé změně stránky + spuštění terénu a shuffle */
+const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); rio.unobserve(e.target); } }), { threshold: .08 });
+let rvPend = 0;
+new MutationObserver(() => { if (!rvPend) rvPend = requestAnimationFrame(wowScan); }).observe(document.documentElement, { childList: true, subtree: true });
+function wowScan(){ rvPend = 0;
+  const v = document.getElementById('view'); if (!v) return;
+  const cv = v.querySelector('canvas.hero-fx:not([data-on])'); if (cv){ cv.dataset.on = 1; terrain(cv); }
+  v.querySelectorAll('[data-shuffle]').forEach(el => { el.removeAttribute('data-shuffle'); shuffle(el); });
+  if (RM) return;
+  v.querySelectorAll(':scope > .card, :scope > .grid > .card, .scard, .tabpanel > .card').forEach((el, i) => { if (el.dataset.rv) return; el.dataset.rv = 1; el.classList.add('rv'); el.style.setProperty('--d', Math.min(i, 8) * 45 + 'ms'); rio.observe(el); });
+}
+
+/* 21st.dev: spotlight za myší na kartách */
+document.addEventListener('pointermove', e => {
+  const c = e.target.closest && e.target.closest('.card,.scard,.hs,.ltile'); if (!c) return;
+  const r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px');
+}, { passive: true });
 
 /* ==== 64_pages.js ==== */
 /* ===================== v3: záložky místo dlouhého posouvání, jednodušší menu, reporty a analýzy ===================== */
